@@ -2,3 +2,85 @@
 .household-bar form,.monitor-form{display:flex;align-items:end;flex-wrap:wrap;gap:8px}
 .household-bar input,.household-bar select,.household-bar button,.monitor input,.monitor select,.monitor button{padding:7px;border:1px solid var(--border,#a4aca7);border-radius:6px;background:var(--surface,#fff);color:var(--text,#24352f)}
 .monitor{display:grid;gap:12px}.monitor article,.monitor details{border:1px solid var(--border,#a4aca7);border-radius:8px;padding:12px;background:var(--surface,#fff)}.monitor label{display:grid;gap:4px}.monitor h3{margin:0 0 8px}
+.household-bar {
+  min-height: 64px;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.household-bar > label { display: flex; align-items: center; gap: 8px; }
+.household-bar select { max-width: min(48vw, 260px); }
+.household-bar [role="alert"] { flex-basis: 100%; margin: 0; }
+.household-panel { position: relative; }
+.household-panel summary, .monitor summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px;
+}
+.household-panel[open] { flex-basis: 100%; }
+.household-panel form, .household-panel > div { padding: 8px 10px; }
+.household-panel label { overflow-wrap: anywhere; }
+.mobile-navigation { display: none; }
+.care-navigation { display: flex; flex-wrap: wrap; gap: 8px; }
+.care-navigation a, .mobile-navigation a {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 11px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.care-navigation a:hover, .mobile-navigation a:hover { text-decoration: underline; }
+.monitor details + details { margin-top: 8px; }
+.monitor details > p, .monitor details > label { margin: 12px 0 0; }
+.monitor summary span { color: var(--text-muted); font-weight: 400; }
+.monitor-form label { flex: 1 1 145px; min-width: 0; }
+.monitor :is(input,select) { width: 100%; min-width: 0; }
+.monitor :is(input,select,button), .household-bar :is(input,select,button) { min-height: 44px; }
+.monitor :is(p,summary), .med-card, .dose-details { overflow-wrap: anywhere; }
+@media (min-width: 721px) {
+  .household-bar { margin-left: 246px; }
+}
+@media (max-width: 720px) {
+  .household-bar { padding: 8px 12px; gap: 4px 10px; }
+  .household-panel form { padding-inline: 0; }
+  .mobile-navigation {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px 8px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-navigation a {
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 4px 0;
+    font-size: 12px;
+  }
+  .page-wrap [id] { scroll-margin-top: 68px; }
+  .topbar { min-height: 58px; height: auto; flex-wrap: wrap; padding-block: 7px; }
+  .topbar .today-chip { display: none; }
+  .greeting-row { flex-wrap: wrap; align-items: start; gap: 12px; }
+  .summary-grid, .medication-grid { grid-template-columns: minmax(0, 1fr); }
+  .dose-row { grid-template-columns: minmax(0, 1fr); }
+  .dose-time { padding-top: 6px; }
+  .dose-time-text { width: auto; }
+  .timeline { display: none; }
+  .dose-card { flex-wrap: wrap; }
+  .dose-actions button, .topbar button, .topbar select { min-height: 44px; }
+  .field-label :is(input,select,textarea), .monitor :is(input,select), .household-bar :is(input,select) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .modal { max-height: 88dvh; overflow-y: auto; }
+}
+@media (max-width: 420px) {
+  .monitor-form { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .form-two { grid-template-columns: minmax(0, 1fr); }
+}

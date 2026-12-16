@@ -27,8 +27,9 @@ export function CareMonitor({ memberId, medications, logs }: {
     }
   }
 
-  return <section className="section-block monitor" aria-labelledby="care-heading">
+  return <section className="section-block monitor" id="care" aria-labelledby="care-heading">
     <h2 id="care-heading">Refills and doctor visits</h2>
+    <nav className="care-navigation" aria-label="Care sections"><a href="#refill-heading">Refills</a><a href="#doctor-heading">Doctors</a><a href="#visit-heading">Checkups</a></nav>
     <p role="status">{notice}</p>
     <section aria-labelledby="refill-heading">
       <h3 id="refill-heading">Medicine supply</h3>
@@ -41,8 +42,8 @@ export function CareMonitor({ memberId, medications, logs }: {
         const remaining = stock ? Math.max(0, stock.quantity - used) : 0
         const dailyUnits = stock ? medicine.times.length * stock.units : 0
         const days = dailyUnits ? Math.floor(remaining / dailyUnits) : null
-        return <article key={medicine.id}>
-          <h4>{medicine.name}</h4>
+        return <details key={medicine.id}>
+          <summary>{medicine.name}{stock && <span> · {Number(remaining.toFixed(3))} units left</span>}</summary>
           {stock && <p>{Number(remaining.toFixed(3))} units left{days !== null && ' · about ' + days + ' full days'}{days !== null && days <= 1 && ' · Refill due'}</p>}
           <form className="monitor-form" onSubmit={(event) => {
             event.preventDefault()
@@ -62,7 +63,7 @@ export function CareMonitor({ memberId, medications, logs }: {
             <option value="">No doctor linked</option>
             {care.doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}
           </select></label>
-        </article>
+        </details>
       })}
     </section>
     <section aria-labelledby="doctor-heading">
@@ -150,5 +151,6 @@ export function makeAlertJobs(members: string[]) {
     return [...refills, ...visits]
   })
 }
+
 
 

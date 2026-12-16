@@ -34,7 +34,7 @@ export default function Household() {
         <option value="">My profile</option>
         {members.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
       </select></label>
-      <form onSubmit={(event) => {
+      <details className="household-panel"><summary>Add family member</summary><form onSubmit={(event) => {
         event.preventDefault()
         if (!name.trim()) return
         const person = { id: crypto.randomUUID(), name: name.trim() }
@@ -46,11 +46,12 @@ export default function Household() {
       }}>
         <label>Family member <input required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} /></label>
         <button type="submit">Add profile</button>
-      </form>
-      <PushControls members={ids} />
+      </form></details>
+      <details className="household-panel"><summary>Alert settings</summary><PushControls members={ids} /></details>
       {syncError && <p role="alert">{syncError}</p>}
     </aside>
     <App key={member} memberId={member} memberName={members.find((person) => person.id === member)?.name} />
   </>
 }
+
 

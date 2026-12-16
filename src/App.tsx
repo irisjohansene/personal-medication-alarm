@@ -196,14 +196,18 @@ function App({ memberId, memberName }: { memberId: string; memberName?: string }
       <aside className="sidebar">
         <a className="brand" href="#home" aria-label="Daily Dose home"><span className="brand-mark"><Pill size={21} /></span><span>daily<span className="brand-light">dose</span></span></a>
         <div className="side-caption">YOUR SPACE</div>
-        <a className="nav-item active" href="#home"><Activity size={18} />Overview</a>
+        <a className="nav-item" href="#home"><Activity size={18} />Overview</a>
         <a className="nav-item" href="#medications"><Pill size={18} />My medications<span className="nav-count">{activeMeds.length}</span></a>
+        <a className="nav-item" href="#care">Refills &amp; visits</a>
         <a className="nav-item" href="#health"><ShieldCheck size={18} />Health details</a>
         <a className="nav-item" href="#history"><CheckCheck size={18} />Dose history</a>
         <div className="sidebar-bottom"><div className="privacy-card"><ShieldCheck size={19} /><div><strong>Your data stays yours</strong><p>Saved privately on this device.</p></div></div><div className="side-footer">A little help, right on time.</div></div>
       </aside>
 
       <main className="main-content" id="main-content" tabIndex={-1}>
+        <nav className="mobile-navigation" aria-label="Dashboard sections">
+          <a href="#home">Today</a><a href="#medications">Medicines</a><a href="#care">Care</a><a href="#health">Health</a><a href="#history">History</a>
+        </nav>
         <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><Pill size={19} aria-hidden="true" /></span><b>daily<span className="brand-light">dose</span></b></div><div className="today-chip"><span className="today-dot" aria-hidden="true" />TODAY <b>{new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</b></div><label className="theme-control"><span className="theme-control-label">Theme</span><select aria-label="Color theme" value={theme} onChange={(event) => setTheme(event.target.value as ThemeMode)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>{(installPrompt || showIosInstall) && <button className="install-button" onClick={() => void installApp()}><Download size={15} aria-hidden="true" />Install</button>}<button className="icon-button" aria-label="Enable medication reminders" onClick={() => void enableReminders()}><Bell size={19} aria-hidden="true" />{permission === 'granted' && <i aria-label="Reminders enabled" />}</button><button className="profile-button" onClick={() => setEditingProfile(true)} aria-label="Edit personal profile"><UserRound size={16} aria-hidden="true" /><span>{profile.name.split(' ')[0]}</span></button></header>
 
         <div className="page-wrap" id="home">
@@ -250,5 +254,6 @@ function DoseRow({ dose, first, last, onRecord }: { dose: Dose; first: boolean; 
 }
 
 export default App
+
 
 
