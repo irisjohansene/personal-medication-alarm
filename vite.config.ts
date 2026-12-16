@@ -10,7 +10,8 @@ const buildTimestamp = new Intl.DateTimeFormat('en-PH', {
 export default defineConfig({
   plugins: [react()],
   define: {
-    __APP_VERSION__: JSON.stringify('0.2.0'),
+    __APP_VERSION__: JSON.stringify('0.3.0'),
     __BUILD_TIMESTAMP__: JSON.stringify(buildTimestamp),
   },
 })
+

@@ -1,3 +1,4 @@
+import { CareMonitor } from './CareMonitor'
 import { useEffect, useMemo, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import {
@@ -38,11 +39,11 @@ const timeLabel = (time: string) => {
   return 'Evening'
 }
 
-function App() {
-  const [medications, setMedications] = useState<Medication[]>(loadMedications)
-  const [logs, setLogs] = useState<DoseLog[]>(loadLogs)
-  const [profile, setProfile] = useState<Profile | null>(loadProfile)
-  const [diagnoses, setDiagnoses] = useState<Diagnosis[]>(loadDiagnoses)
+function App({ memberId, memberName }: { memberId: string; memberName?: string }) {
+  const [medications, setMedications] = useState<Medication[]>(() => loadMedications(memberId))
+  const [logs, setLogs] = useState<DoseLog[]>(() => loadLogs(memberId))
+  const [savedProfile, setProfile] = useState<Profile | null>(() => loadProfile(memberId))
+  const [diagnoses, setDiagnoses] = useState<Diagnosis[]>(() => loadDiagnoses(memberId))
   const [theme, setTheme] = useState<ThemeMode>(loadTheme)
   const [editingProfile, setEditingProfile] = useState(false)
   const [showDiagnosisForm, setShowDiagnosisForm] = useState(false)
@@ -54,12 +55,13 @@ function App() {
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null)
   const [showIosInstall, setShowIosInstall] = useState(false)
   const [notice, setNotice] = useState('')
+  const profile = savedProfile ?? { name: memberName ?? '', sex: '', birthday: '', nationality: '', status: '', contactNumber: '', homeAddress: '', emailAddress: '' }
   const today = todayISO()
 
-  useEffect(() => saveMedications(medications), [medications])
-  useEffect(() => saveLogs(logs), [logs])
-  useEffect(() => saveDiagnoses(diagnoses), [diagnoses])
-  useEffect(() => { if (profile) saveProfile(profile) }, [profile])
+  useEffect(() => { saveMedications(medications, memberId); window.dispatchEvent(new Event('daily-dose-care-changed')) }, [medications, memberId])
+  useEffect(() => { saveLogs(logs, memberId); window.dispatchEvent(new Event('daily-dose-care-changed')) }, [logs, memberId])
+  useEffect(() => saveDiagnoses(diagnoses, memberId), [diagnoses])
+  useEffect(() => { if (savedProfile) saveProfile(savedProfile, memberId) }, [savedProfile, memberId])
   useEffect(() => { saveTheme(theme); document.documentElement.dataset.theme = theme }, [theme])
 
   useEffect(() => {
@@ -186,7 +188,7 @@ function App() {
 
   const recentLogs = logs.slice(0, 6)
 
-  if (!profile) return <ProfileRegistration onSave={setProfile} theme={theme} onThemeChange={setTheme} />
+  if (!savedProfile && !memberName) return <ProfileRegistration onSave={setProfile} theme={theme} onThemeChange={setTheme} />
 
   return (
     <div className="app-shell">
@@ -222,7 +224,7 @@ function App() {
             {activeMeds.length ? <div className="medication-grid">{activeMeds.map((medication) => { const diagnosis = diagnoses.find((item) => item.id === medication.diagnosisId); return <article className="med-card" key={medication.id}><div className="med-card-top"><div className="med-icon"><Pill size={18} aria-hidden="true" /></div><button className="remove-button" aria-label={`Remove ${medication.name}`} onClick={() => void removeMedication(medication)}><X size={16} aria-hidden="true" /></button></div><h3>{medication.name}</h3><p className="med-amount">{[medication.amount, medication.form].filter(Boolean).join(' · ') || medication.category}</p><div className="med-card-divider" /><div className="med-meta"><span><Clock3 size={14} aria-hidden="true" />{medication.times.map(formatTime).join(', ')}</span><span>Until {formatDate(medication.endDate)}</span></div>{diagnosis && <p className="med-diagnosis">For {diagnosis.name}</p>}{medication.instructions && <p className="med-instructions">{medication.instructions}</p>}</article> })}</div> : <div className="small-empty">Your medication list is empty. Add a medication to begin.</div>}
           </section>
 
-          <section className="section-block profile-summary" aria-labelledby="personal-heading"><div className="section-heading"><div><span className="eyebrow muted">YOUR DETAILS</span><h2 id="personal-heading">Personal information</h2></div><button className="subtle-button" onClick={() => setEditingProfile(true)}>Edit profile</button></div><details><summary>{profile.name} · {profile.sex} · {ageFromBirthday(profile.birthday)} years old</summary><dl className="profile-details"><div><dt>Birthday</dt><dd>{formatDate(profile.birthday)}</dd></div><div><dt>Nationality</dt><dd>{profile.nationality}</dd></div><div><dt>Status</dt><dd>{profile.status}</dd></div><div><dt>Contact number</dt><dd>{profile.contactNumber}</dd></div><div><dt>Home address</dt><dd>{profile.homeAddress}</dd></div><div><dt>Email address</dt><dd>{profile.emailAddress}</dd></div></dl></details><p className="local-data-note"><ShieldCheck size={14} aria-hidden="true" /> Saved only in this browser/device; it is not encrypted or synced.</p></section>
+          <CareMonitor memberId={memberId} medications={medications} logs={logs} /><section className="section-block profile-summary" aria-labelledby="personal-heading"><div className="section-heading"><div><span className="eyebrow muted">YOUR DETAILS</span><h2 id="personal-heading">Personal information</h2></div><button className="subtle-button" onClick={() => setEditingProfile(true)}>Edit profile</button></div><details><summary>{profile.name} · {profile.sex} · {ageFromBirthday(profile.birthday)} years old</summary><dl className="profile-details"><div><dt>Birthday</dt><dd>{formatDate(profile.birthday)}</dd></div><div><dt>Nationality</dt><dd>{profile.nationality}</dd></div><div><dt>Status</dt><dd>{profile.status}</dd></div><div><dt>Contact number</dt><dd>{profile.contactNumber}</dd></div><div><dt>Home address</dt><dd>{profile.homeAddress}</dd></div><div><dt>Email address</dt><dd>{profile.emailAddress}</dd></div></dl></details><p className="local-data-note"><ShieldCheck size={14} aria-hidden="true" /> Saved only in this browser/device; it is not encrypted or synced.</p></section>
 
           <DiagnosisSection diagnoses={diagnoses} onAdd={() => { setEditingDiagnosis(null); setShowDiagnosisForm(true) }} onEdit={(diagnosis) => { setEditingDiagnosis(diagnosis); setShowDiagnosisForm(true) }} />
 
@@ -248,3 +250,5 @@ function DoseRow({ dose, first, last, onRecord }: { dose: Dose; first: boolean; 
 }
 
 export default App
+
+

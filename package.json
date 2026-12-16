@@ -1,7 +1,7 @@
 {
   "name": "personal-medication-alarm",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -29,3 +29,4 @@
     "vite": "^6.0.7"
   }
 }
+

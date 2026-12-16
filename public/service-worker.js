@@ -40,3 +40,13 @@ self.addEventListener('fetch', (event) => {
     return response
   })))
 })
+self.addEventListener('push', (event) => {
+  let body = 'Open Daily Dose to see your reminder.'
+  try { body = event.data?.json().body || body } catch {}
+  event.waitUntil(self.registration.showNotification('Daily Dose', { body, icon: '/icons/icon-192.png' }))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(self.clients.openWindow('/'))
+})

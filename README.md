@@ -51,3 +51,13 @@ Android development needs Android Studio and the Android SDK. iOS builds require
 ## Later before public release
 
 Add data export/restore, edit-medication flow, reminder rescheduling on edits/time changes, accessible permission education, privacy policy, and platform-specific notification behavior testing. Do not rely on a browser timer as a dependable alarm.
+
+## Household pilot and background alerts
+
+Version 0.3.0 stores separate records for each household member on the current device. Set the total stock and units per dose to start tracking a medicine. Only doses recorded as taken after the count reduce stock. Link a prescribing doctor and record checkups under the selected family member.
+
+To provision the alert service, bundle the entry point at push/worker.mjs with its dependencies and deploy it as a Cloudflare Worker with Node.js compatibility enabled. Apply push/schema.sql to a D1 database and bind it as DB. Add a cron trigger (for example, every five minutes). Configure APP_ORIGIN for the exact HTTPS web app origin and VAPID_SUBJECT for the operator's contact URI. Configure VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and a randomly generated ENROLLMENT_KEY through the deployment environment. Keep the private key and enrollment key out of the source and client build.
+
+Set VITE_PUSH_API_URL to the deployed Worker origin before building the web app. On a supported device, enter the enrollment key in the alert setup field, enable notifications, and send a test. Verify actual delivery after closing the app. Verify refill and visit schedules, offline delays, and repeat prevention before using the pilot for family reminders. The scheduler stores generic alert types, timestamps and device subscription details. Avoid sharing the pilot enrollment key outside the intended household.
+
+The pilot estimates refills from recurring schedule times within the treatment dates. One-off doses recorded as taken reduce stock, but future one-off doses are not included in the estimate. Shared login, cross-device record sync, doctor and visit editing, prescription upload and reviewed extraction, and a household-wide summary remain follow-up work.

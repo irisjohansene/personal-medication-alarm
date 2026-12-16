@@ -1,0 +1,4 @@
+.household-bar{position:relative;z-index:5;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:10px;background:var(--surface,#fff);color:var(--text,#24352f)}
+.household-bar form,.monitor-form{display:flex;align-items:end;flex-wrap:wrap;gap:8px}
+.household-bar input,.household-bar select,.household-bar button,.monitor input,.monitor select,.monitor button{padding:7px;border:1px solid var(--border,#a4aca7);border-radius:6px;background:var(--surface,#fff);color:var(--text,#24352f)}
+.monitor{display:grid;gap:12px}.monitor article,.monitor details{border:1px solid var(--border,#a4aca7);border-radius:8px;padding:12px;background:var(--surface,#fff)}.monitor label{display:grid;gap:4px}.monitor h3{margin:0 0 8px}
