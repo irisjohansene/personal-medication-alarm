@@ -5,7 +5,7 @@ const server = import.meta.env.VITE_PUSH_API_URL?.replace(/\/$/, '')
 const key = 'daily-dose-push-device'
 let pending = Promise.resolve()
 
-export function syncAlerts(members: string[], test = false) {
+export function syncAlerts(members: string[], subscribe = false) {
   const run = async () => {
     if (!server || !('serviceWorker' in navigator) || !('PushManager' in window)) {
       throw new Error('Closed-app alerts are unavailable on this installation.')
@@ -14,7 +14,7 @@ export function syncAlerts(members: string[], test = false) {
     if (!registration?.active) throw new Error('Reload the installed app before enabling alerts.')
     let subscription = await registration.pushManager.getSubscription()
     if (!subscription) {
-      if (!test) return
+      if (!subscribe) return
       const response = await fetch(server + '/key')
       if (!response.ok) throw new Error('Could not connect to the alert service.')
       const { key: publicKey } = await response.json()
@@ -25,7 +25,7 @@ export function syncAlerts(members: string[], test = false) {
     const response = await fetch(server + '/schedule', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('daily-dose-push-enrollment') ?? '') },
-      body: JSON.stringify({ device, subscription, jobs: makeAlertJobs(members), test }),
+      body: JSON.stringify({ device, subscription, jobs: makeAlertJobs(members) }),
     })
     if (!response.ok) throw new Error('The alert service could not save your request.')
   }
@@ -34,31 +34,36 @@ export function syncAlerts(members: string[], test = false) {
   return result
 }
 
-export function PushControls({ members }: { members: string[] }) {
+export function PushControls({ members, onEnabled }: { members: string[]; onEnabled: () => void }) {
   const [status, setStatus] = useState('')
-  const [enrollment, setEnrollment] = useState('')
   const [busy, setBusy] = useState(false)
   if (!server) return <p>Closed-app alerts await server setup.</p>
 
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    return <p>This browser cannot enable closed-app alerts here. On iPhone, add Daily Dose to your Home Screen and open it there. On Android, open it in Chrome.</p>
+  }
+
   return <div>
-    <label>Alert setup code <input type="password" autoComplete="off" value={enrollment} onChange={(event) => setEnrollment(event.target.value)} /></label>
     <button disabled={busy} onClick={async () => {
-      if (enrollment.trim()) localStorage.setItem('daily-dose-push-enrollment', enrollment.trim())
       setBusy(true)
       try {
         if (!('Notification' in window) || await Notification.requestPermission() !== 'granted') {
           throw new Error('Allow notifications in your device settings first.')
         }
         await syncAlerts(members, true)
-        await syncAlerts(members)
-        setStatus('Test alert accepted. Check your notifications.')
+        setStatus('Notifications enabled.')
+        localStorage.setItem('daily-dose-push-ready', '1')
+        onEnabled()
       } catch (error) {
         setStatus(error instanceof Error ? error.message : 'Could not enable alerts.')
       } finally {
         setBusy(false)
       }
-    }}>Enable and send test alert</button>
+    }}>Enable notifications</button>
     <p role="status">{status}</p>
   </div>
 }
+
+
+
 

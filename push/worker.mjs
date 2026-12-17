@@ -38,8 +38,16 @@ export default {
       return Response.json({ key: env.VAPID_PUBLIC_KEY }, { headers })
     }
     if (path !== '/schedule' || request.method !== 'POST') return new Response(null, { status: 404, headers })
-    if (!env.ENROLLMENT_KEY || request.headers.get('Authorization') !== 'Bearer ' + env.ENROLLMENT_KEY) {
+    const pilot = env.ENROLLMENT_KEY && request.headers.get('Authorization') === 'Bearer ' + env.ENROLLMENT_KEY
+    const publicBeta = env.PUBLIC_BETA === 'true' && env.BETA_RATE_LIMIT
+    if (!pilot && !publicBeta) {
       return new Response(null, { status: 401, headers })
+    }
+    if (!pilot) {
+      const ip = request.headers.get('CF-Connecting-IP')
+      if (!ip || !(await env.BETA_RATE_LIMIT.limit({ key: ip })).success) {
+        return new Response(null, { status: 429, headers })
+      }
     }
     let input
     try {
@@ -61,14 +69,16 @@ export default {
       return new Response(null, { status: 403, headers })
     }
     if (input.test) {
+      if (!pilot) return new Response(null, { status: 403, headers })
       try { await send(env, input.subscription, 'test') }
       catch { return new Response(null, { status: 502, headers }) }
     } else {
       const now = Date.now()
       const jobs = [...new Map(input.jobs.map((job) => [job.id, job])).values()]
+      const minimumDue = pilot ? now : now + 30000
       await env.DB.batch([
         env.DB.prepare('DELETE FROM alerts WHERE device = ? AND due > 0').bind(input.device),
-        ...jobs.filter((job) => job.due >= now && job.due < now + 366 * 86400000).map((job) =>
+        ...jobs.filter((job) => job.due >= minimumDue && job.due < now + 366 * 86400000).map((job) =>
           env.DB.prepare('INSERT OR IGNORE INTO alerts (device, id, due, subscription, kind) VALUES (?, ?, ?, ?, ?)')
             .bind(input.device, job.id, job.due, JSON.stringify(input.subscription), job.kind)),
       ])
@@ -94,4 +104,5 @@ export default {
     }
   },
 }
+
 

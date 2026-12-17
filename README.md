@@ -61,3 +61,7 @@ To provision the alert service, bundle the entry point at push/worker.mjs with i
 Set VITE_PUSH_API_URL to the deployed Worker origin before building the web app. On a supported device, enter the enrollment key in the alert setup field, enable notifications, and send a test. Verify actual delivery after closing the app. Verify refill and visit schedules, offline delays, and repeat prevention before using the pilot for family reminders. The scheduler stores generic alert types, timestamps and device subscription details. Avoid sharing the pilot enrollment key outside the intended household.
 
 The pilot estimates refills from recurring schedule times within the treatment dates. One-off doses recorded as taken reduce stock, but future one-off doses are not included in the estimate. Shared login, cross-device record sync, doctor and visit editing, prescription upload and reviewed extraction, and a household-wide summary remain follow-up work.
+
+### Public beta notification enrollment
+
+New testers use the bell or launch prompt to enable notifications without a setup code. Enable PUBLIC_BETA=true on the alert Worker only when BETA_RATE_LIMIT is bound. Configure a Cloudflare rate limit with a distinct namespace ID and a starting limit of 10 requests per 60 seconds. The public path accepts scheduled alerts and rejects immediate test sends. Existing pilot devices may continue using their saved enrollment credential. The notification service does not collect family profiles, medication names or feedback for the beta.

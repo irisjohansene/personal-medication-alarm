@@ -39,7 +39,7 @@ const timeLabel = (time: string) => {
   return 'Evening'
 }
 
-function App({ memberId, memberName }: { memberId: string; memberName?: string }) {
+function App({ memberId, memberName, onAlertBell }: { memberId: string; memberName?: string; onAlertBell?: () => void }) {
   const [medications, setMedications] = useState<Medication[]>(() => loadMedications(memberId))
   const [logs, setLogs] = useState<DoseLog[]>(() => loadLogs(memberId))
   const [savedProfile, setProfile] = useState<Profile | null>(() => loadProfile(memberId))
@@ -208,7 +208,7 @@ function App({ memberId, memberName }: { memberId: string; memberName?: string }
         <nav className="mobile-navigation" aria-label="Dashboard sections">
           <a href="#home">Today</a><a href="#medications">Medicines</a><a href="#care">Care</a><a href="#health">Health</a><a href="#history">History</a>
         </nav>
-        <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><Pill size={19} aria-hidden="true" /></span><b>daily<span className="brand-light">dose</span></b></div><div className="today-chip"><span className="today-dot" aria-hidden="true" />TODAY <b>{new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</b></div><label className="theme-control"><span className="theme-control-label">Theme</span><select aria-label="Color theme" value={theme} onChange={(event) => setTheme(event.target.value as ThemeMode)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>{(installPrompt || showIosInstall) && <button className="install-button" onClick={() => void installApp()}><Download size={15} aria-hidden="true" />Install</button>}<button className="icon-button" aria-label="Enable medication reminders" onClick={() => void enableReminders()}><Bell size={19} aria-hidden="true" />{permission === 'granted' && <i aria-label="Reminders enabled" />}</button><button className="profile-button" onClick={() => setEditingProfile(true)} aria-label="Edit personal profile"><UserRound size={16} aria-hidden="true" /><span>{profile.name.split(' ')[0]}</span></button></header>
+        <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><Pill size={19} aria-hidden="true" /></span><b>daily<span className="brand-light">dose</span></b></div><div className="today-chip"><span className="today-dot" aria-hidden="true" />TODAY <b>{new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</b></div><label className="theme-control"><span className="theme-control-label">Theme</span><select aria-label="Color theme" value={theme} onChange={(event) => setTheme(event.target.value as ThemeMode)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>{(installPrompt || showIosInstall) && <button className="install-button" onClick={() => void installApp()}><Download size={15} aria-hidden="true" />Install</button>}<button className="icon-button" aria-label="Enable medication reminders" onClick={onAlertBell ?? (() => void enableReminders())}><Bell size={19} aria-hidden="true" />{permission === 'granted' && <i aria-label="Reminders enabled" />}</button><button className="profile-button" onClick={() => setEditingProfile(true)} aria-label="Edit personal profile"><UserRound size={16} aria-hidden="true" /><span>{profile.name.split(' ')[0]}</span></button></header>
 
         <div className="page-wrap" id="home">
           <section className="greeting-row"><div><div className="eyebrow"><Sparkles size={14} aria-hidden="true" /> YOUR DAILY WELLNESS</div><h1>Welcome back, {profile.name.split(' ')[0]}.</h1><p className="lead">Your medication routine, all in one calm place.</p></div><button className="primary-button" onClick={() => setShowForm(true)}><Plus size={18} aria-hidden="true" /> Add medication</button></section>
@@ -218,7 +218,7 @@ function App({ memberId, memberName }: { memberId: string; memberName?: string }
             <div className="summary-card next-card"><span className="summary-label">UP NEXT</span>{nextDose ? <><div className="next-time">{formatTime(nextDose.time)}</div><div className="next-name">{nextDose.medication.name}</div><span className="next-tag"><Clock3 size={13} /> {timeLabel(nextDose.time)}</span></> : <><div className="next-time">—</div><div className="next-name">Nothing scheduled</div><span className="next-tag">Enjoy the moment</span></>}</div>
           </section>
 
-          {permission !== 'granted' && <button className="reminder-banner" onClick={enableReminders}><span className="reminder-banner-icon"><BellRing size={19} /></span><span><strong>Turn on medication reminders</strong><small>In the web app, reminders work while this page stays open.</small></span><ChevronRight size={18} /></button>}
+          {permission !== 'granted' && <button className="reminder-banner" onClick={onAlertBell ?? enableReminders}><span className="reminder-banner-icon"><BellRing size={19} /></span><span><strong>Turn on medication reminders</strong><small>In the web app, reminders work while this page stays open.</small></span><ChevronRight size={18} /></button>}
 
           <section className="section-block" aria-labelledby="today-heading"><div className="section-heading"><div><span className="eyebrow muted">YOUR PLAN</span><h2 id="today-heading">Today's schedule</h2></div><span className="section-meta">{todayDoses.length} {todayDoses.length === 1 ? 'dose' : 'doses'}</span></div>
             {todayDoses.length ? <div className="dose-list">{todayDoses.map((dose, index) => <DoseRow key={dose.key} dose={dose} first={index === 0} last={index === todayDoses.length - 1} onRecord={recordDose} />)}</div> : <div className="empty-card"><div className="empty-icon"><Pill size={23} /></div><div><h3>No doses on the calendar</h3><p>Add a medication and its schedule to see reminders here.</p></div><button className="text-button" onClick={() => setShowForm(true)}>Add one <ChevronRight size={16} /></button></div>}
@@ -254,6 +254,7 @@ function DoseRow({ dose, first, last, onRecord }: { dose: Dose; first: boolean; 
 }
 
 export default App
+
 
 
 

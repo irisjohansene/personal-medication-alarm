@@ -1,5 +1,6 @@
+import { Capacitor } from '@capacitor/core'
 import { PushControls, syncAlerts } from './push-alerts'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import App from './App'
 import './household.css'
 
@@ -9,6 +10,22 @@ export default function Household() {
   })
   const [member, setMember] = useState('')
   const [name, setName] = useState('')
+  const pushConfigured = Boolean(import.meta.env.VITE_PUSH_API_URL)
+  const [alertsReady, setAlertsReady] = useState(() =>
+    'Notification' in window && Notification.permission === 'granted' &&
+    Boolean(localStorage.getItem('daily-dose-push-ready') || localStorage.getItem('daily-dose-push-device'))
+  )
+  const [bellOpen, setBellOpen] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
+  const alertDialog = useRef<HTMLDialogElement>(null)
+  const required = pushConfigured && !alertsReady && !Capacitor.isNativePlatform()
+  const showAlerts = (required && !dismissed) || bellOpen
+  useEffect(() => {
+    const dialog = alertDialog.current
+    if (!dialog) return
+    if (showAlerts && !dialog.open) dialog.showModal()
+    if (!showAlerts && dialog.open) dialog.close()
+  }, [showAlerts])
 
   const ids = ['', ...members.map((person) => person.id)]
   const [syncError, setSyncError] = useState('')
@@ -47,11 +64,24 @@ export default function Household() {
         <label>Family member <input required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} /></label>
         <button type="submit">Add profile</button>
       </form></details>
-      <details className="household-panel"><summary>Alert settings</summary><PushControls members={ids} /></details>
       {syncError && <p role="alert">{syncError}</p>}
     </aside>
-    <App key={member} memberId={member} memberName={members.find((person) => person.id === member)?.name} />
+    <App onAlertBell={pushConfigured && !Capacitor.isNativePlatform() ? () => setBellOpen(true) : undefined} key={member} memberId={member} memberName={members.find((person) => person.id === member)?.name} />
+    <dialog ref={alertDialog} className="notification-dialog" aria-labelledby="notification-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        setDismissed(true)
+        setBellOpen(false)
+      }}>
+      <h2 id="notification-title">{required ? 'Enable medication alerts' : 'Medication alerts'}</h2>
+      <p>Daily Dose uses notifications to remind you about medicines, refills, and checkups.</p>
+      <PushControls members={ids} onEnabled={() => setAlertsReady(true)} />
+      <button type="button" onClick={() => { setDismissed(true); setBellOpen(false) }}>{required ? "Not now" : "Done"}</button>
+    </dialog>
   </>
 }
+
+
+
 
 
